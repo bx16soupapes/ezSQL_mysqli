@@ -1,7 +1,5 @@
 <?php
 
-
-
 	/**********************************************************************
 	*  Author: Justin Vincent (jv@vip.ie)
 	*  Web...: http://justinvincent.com
@@ -9,17 +7,19 @@
 	*  Desc..: ezSQL Core module - database abstraction library to make
 	*          it very easy to deal with databases. ezSQLcore can not be used by
 	*          itself (it is designed for use by database specific modules).
-	*
+	*  Comp..: PHP Version 8.2.36 
+	*  DateMd: 26-NOVEMBER-2026
 	*/
 
 	/**********************************************************************
 	*  ezSQL Constants
 	*/
 
-	define('EZSQL_VERSION','2.17');
-	define('OBJECT','OBJECT',true);
-	define('ARRAY_A','ARRAY_A',true);
-	define('ARRAY_N','ARRAY_N',true);
+	define('EZSQL_VERSION','2.5');
+	define('OBJECT','OBJECT');
+	define('ARRAY_A','ARRAY_A');
+	define('ARRAY_N','ARRAY_N');
+	define('ARRAY_X','ARRAY_X');
 
 	/**********************************************************************
 	*  Core class containg common functions to manipulate query result
@@ -52,6 +52,10 @@
 		var $sql_log_file     = false;
 		var $do_profile       = false;
 		var $profile_times    = array();
+		var $last_result      = null;
+		var $from_disk_cache  = false;
+		var $func_call        = null;
+		var $num_rows         = 0;
 
 		// == TJH == default now needed for echo of debug function
 		var $debug_echo_is_on = true;
@@ -258,6 +262,24 @@
 				else
 				{
 					return array();
+				}
+			} elseif ( $output == ARRAY_X ) {
+				if ( $this->last_result )
+				{
+					$i=0;
+					foreach( $this->last_result as $row )
+					{
+						$cls = explode(" ",$query); // solo funciona con la primera celda
+						$new_array[] = $row->$cls[1];//$row->did;//get_object_vars($row);
+						$i++;
+
+					}
+
+					return $new_array;
+				}
+				else
+				{
+					return null;
 				}
 			}
 		}
@@ -626,7 +648,7 @@
 
 
 	/**********************************************************************
-	*  Author: Juergen Bouch� (jbouche@nurfuerspam.de)
+	*  Author: Juergen Bouch? (jbouche@nurfuerspam.de)
 	*  Web...: http://www.juergenbouche.de
 	*  Name..: ezSQL_mysqli
 	*  Desc..: mySQLi component (part of ezSQL database abstraction library)
@@ -665,6 +687,9 @@
 		var $dbport = false;
 		var $encoding = false;
 		var $rows_affected = false;
+		var $dbh = null;
+		var $result = null;
+		var $insert_id = null;
 
 		/**********************************************************************
 		*  Constructor - allow the user to perform a quick connect at the
@@ -889,6 +914,7 @@
 			{
 				$this->register_error($str);
 				$this->show_errors ? trigger_error($str,E_USER_WARNING) : null;
+				//$this->show_errors ? die('AVISAR A ADMINISTRADOR:'.$query) : null;
 				return false;
 			}
 
@@ -967,4 +993,4 @@
 		}
 
 	}
-?>	
+?>
